@@ -187,6 +187,35 @@ label{font-size:13px;font-weight:800;color:var(--gold2);display:block;margin:12p
 input[type=range]{width:100%;min-height:44px;accent-color:var(--gold)}
 .setrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(232,196,118,.25)}
 .setrow:last-child{border-bottom:none}.setrow .grow{flex:1;min-width:0}
+/* ---------- 攻擊特效：普攻揮砍/技能爆發/暴擊/反擊/擊殺 ---------- */
+.dmg{z-index:9}
+#heroWrap.atk #heroImg,#heroWrap.atk #heroCanvas{animation:heroLunge .38s ease-out}
+#heroWrap.rampage.atk #heroImg,#heroWrap.rampage.atk #heroCanvas{animation-duration:.27s}
+@keyframes heroLunge{0%{transform:translateX(0) rotate(0)}35%{transform:translateX(40px) translateY(-11px) rotate(7deg) scale(1.08)}62%{transform:translateX(31px) translateY(-4px) rotate(-4deg)}100%{transform:translateX(0) rotate(0)}}
+#heroWrap.hurt #heroImg,#heroWrap.hurt #heroCanvas{animation:heroHurt .34s ease-out}
+@keyframes heroHurt{0%{transform:translateX(0);filter:brightness(1.85) sepia(.85) hue-rotate(-45deg) saturate(2.2)}45%{transform:translateX(-13px) rotate(-5deg) scale(.95)}100%{transform:translateX(0)}}
+#enemyWrap.hit #enemyImg{animation:enemyHit .34s ease-out}
+@keyframes enemyHit{0%{transform:translateX(0);filter:brightness(2.6) saturate(.35) drop-shadow(0 0 22px #fff)}40%{transform:translateX(18px) translateY(-6px) rotate(4.5deg) scale(.92,1.04)}72%{transform:translateX(9px) rotate(-2deg) scale(1.03,.96)}100%{transform:translateX(0)}}
+#enemyWrap.atk #enemyImg{animation:enemyLunge .42s ease-out}
+@keyframes enemyLunge{0%{transform:translateX(0)}38%{transform:translateX(-37px) translateY(-8px) rotate(-6deg) scale(1.06)}100%{transform:translateX(0)}}
+#enemyWrap.dying{animation:enemyDie .48s ease-in forwards}
+@keyframes enemyDie{0%{opacity:1;transform:scale(1)}35%{opacity:1;transform:translateY(-14px) rotate(6deg) scale(1.1);filter:brightness(2.6)}100%{opacity:0;transform:translateY(-34px) rotate(14deg) scale(1.22);filter:brightness(3.2) blur(2px)}}
+#enemyWrap.spawn #enemyImg{animation:spawnPop .38s ease-out}
+@keyframes spawnPop{0%{transform:scale(.55) translateY(16px);opacity:.2;filter:brightness(2)}60%{transform:scale(1.09) translateY(-6px);opacity:1}100%{transform:scale(1)}}
+#scene.shakeSm{animation:sceneShake .3s ease-in-out}
+@keyframes sceneShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,2px)}55%{transform:translate(5px,-2px)}80%{transform:translate(-3px,-1px)}}
+.slashFx{position:absolute;z-index:8;pointer-events:none;transform:translate(-50%,-50%)}
+.slashFx i{position:absolute;left:50%;top:50%;border-radius:99px;pointer-events:none;background:linear-gradient(90deg,transparent,#fff 32%,var(--fxc) 64%,transparent);box-shadow:0 0 16px var(--fxc),0 0 36px var(--fxc);animation:slashStreak .36s ease-out forwards}
+@keyframes slashStreak{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(.22)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(1.2)}}
+.swingArc{position:absolute;z-index:8;border-radius:50%;pointer-events:none;border:7px solid transparent;border-top-color:#fff;border-right-color:var(--fxc);filter:drop-shadow(0 0 12px var(--fxc));animation:swingArcA .36s ease-out forwards}
+.swingArc.rev{animation-name:swingArcB}
+@keyframes swingArcA{0%{opacity:0;transform:translate(-50%,-50%) rotate(-72deg) scale(.55)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(58deg) scale(1.16)}}
+@keyframes swingArcB{0%{opacity:0;transform:translate(-50%,-50%) scaleX(-1) rotate(-72deg) scale(.55)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scaleX(-1) rotate(58deg) scale(1.16)}}
+.burstFx{position:absolute;z-index:7;border-radius:50%;pointer-events:none;mix-blend-mode:screen;animation:burstA .42s ease-out forwards}
+@keyframes burstA{0%{opacity:.98;transform:translate(-50%,-50%) scale(.35)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
+.ringFx{position:absolute;z-index:7;border-radius:50%;pointer-events:none;border:3px solid var(--fxc);box-shadow:0 0 18px var(--fxc),inset 0 0 18px var(--fxc);animation:ringA .5s ease-out forwards}
+@keyframes ringA{0%{opacity:.95;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+.sparkFx{position:absolute;z-index:8;border-radius:99px;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head><body>
 <div id="app">
@@ -555,6 +584,10 @@ function spawnEnemy(){
  enemy={name:name,img:img,elem:elem,hp:hp,maxHp:hp,atk:Math.max(2,Math.floor(5*Math.pow(1.13,S.stage-1)*(isBoss?2.2:isElite?1.5:1))),boss:isBoss,elite:isElite};
  if(isBoss){log("關卡 Boss「"+name+"」登場！烏拉烏拉！");speakKey("boss")}
  renderBattle();
+ var sew=$("enemyWrap");sew.classList.remove("dying","hit","atk");void sew.offsetWidth;
+ sew.classList.add("spawn");setTimeout(function(){sew.classList.remove("spawn")},440);
+ if(isBoss&&$("scene").getBoundingClientRect().width){var sep=fxPoint(sew);
+  burstAt(sep.x,sep.y+18,"#ff5d8f",true);sceneShake()}
 }
 function log(t){$("logBar").textContent=t}
 var toastTimer=null;
@@ -562,9 +595,72 @@ function toast(t){var el=$("toast");el.textContent=t;el.style.display="block";cl
 function dmgNum(txt,color,big){var scene=$("scene"),d=document.createElement("div");d.className="dmg";d.textContent=txt;
  d.style.color=color;d.style.fontSize=(big?30:19)+"px";d.style.right=(12+Math.random()*22)+"%";d.style.bottom=(46+Math.random()*14)+"%";
  scene.appendChild(d);setTimeout(function(){d.remove()},950)}
-function fx(color){var scene=$("scene"),f=document.createElement("div");f.className="fx";
- f.style.width=f.style.height="130px";f.style.right="6%";f.style.bottom="30%";
- f.style.background="radial-gradient(circle,"+color+" 0%,transparent 68%)";scene.appendChild(f);setTimeout(function(){f.remove()},600)}
+/* ---- 攻擊特效系統：每一擊都有揮砍、爆發、火花 ---- */
+function fxPoint(el){var s=$("scene").getBoundingClientRect(),r=el.getBoundingClientRect();
+ return{x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2}}
+function fxEl(cls,x,y,size,color){var f=document.createElement("div");f.className=cls;
+ f.style.left=x+"px";f.style.top=y+"px";f.style.width=f.style.height=size+"px";
+ if(color)f.style.setProperty("--fxc",color);$("scene").appendChild(f);
+ setTimeout(function(){f.remove()},680);return f}
+function sparksAt(x,y,color,n,dist){
+ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ for(var i=0;i<n;i++){var sp=document.createElement("div");sp.className="sparkFx";
+  var len=13+Math.random()*15;sp.style.width=len+"px";sp.style.height=(3+Math.random()*3)+"px";
+  sp.style.left=x+"px";sp.style.top=y+"px";
+  sp.style.background="linear-gradient(90deg,#fff,"+color+")";sp.style.boxShadow="0 0 10px "+color;
+  $("scene").appendChild(sp);
+  var ang=Math.random()*360,d=dist*(.55+Math.random()*.7);
+  if(sp.animate)sp.animate([
+   {transform:"translate(-50%,-50%) rotate("+ang+"deg) translateX(10px)",opacity:1},
+   {transform:"translate(-50%,-50%) rotate("+ang+"deg) translateX("+d+"px)",opacity:0}],
+   {duration:340+Math.random()*220,easing:"cubic-bezier(.17,.84,.44,1)"});
+  (function(el){setTimeout(function(){el.remove()},720)})(sp)}}
+function burstAt(x,y,color,big){
+ var b=fxEl("burstFx",x,y,big?240:155,color);
+ b.style.background="radial-gradient(circle,#fff 0%,"+color+" 34%,transparent 68%)";
+ fxEl("ringFx",x,y,big?215:145,color);
+ sparksAt(x,y,color,big?17:9,big?122:80)}
+function slashAt(x,y,color,big,flip){
+ var s=fxEl("slashFx",x,y,big?240:175,color);
+ var rots=flip?[30,43,18]:[-38,-51,-25];
+ for(var i=0;i<3;i++){var st=document.createElement("i");
+  st.style.width=((big?215:152)-i*36)+"px";st.style.height=(big?13:9)+"px";
+  st.style.marginTop=((i-1)*(big?27:21))+"px";
+  st.style.setProperty("--rot",rots[i]+"deg");st.style.animationDelay=(i*38)+"ms";
+  s.appendChild(st)}}
+function sceneShake(){var sc=$("scene");sc.classList.remove("shakeSm");void sc.offsetWidth;
+ sc.classList.add("shakeSm");setTimeout(function(){sc.classList.remove("shakeSm")},330)}
+var atkFlip=false,heroAtkTimer=null,enemyAtkTimer=null;
+function attackFx(color,crit,mult){
+ if(!$("scene").getBoundingClientRect().width)return;
+ var big=crit||mult>2,ramp=Date.now()<rampageUntil;
+ var c=crit?"#ffd34d":(color||(ramp?"#ff5d8f":"#ffc46b"));
+ atkFlip=!atkFlip;
+ var hw=$("heroWrap");hw.classList.remove("atk","hurt");void hw.offsetWidth;hw.classList.add("atk");
+ clearTimeout(heroAtkTimer);heroAtkTimer=setTimeout(function(){hw.classList.remove("atk")},440);
+ var hp=fxPoint(hw),ep=fxPoint($("enemyWrap"));hp.y-=16;ep.y+=18;
+ var arc=fxEl("swingArc"+(atkFlip?" rev":""),hp.x+48,hp.y-4,big?178:132,c);
+ slashAt(ep.x,ep.y,c,big,atkFlip);
+ burstAt(ep.x,ep.y,c,big);
+ if(big)sceneShake()}
+function enemyAttackFx(){
+ if(!enemy||!$("scene").getBoundingClientRect().width)return;
+ var ew=$("enemyWrap"),hw=$("heroWrap");
+ ew.classList.remove("atk");void ew.offsetWidth;ew.classList.add("atk");
+ hw.classList.remove("atk","hurt");void hw.offsetWidth;hw.classList.add("hurt");
+ clearTimeout(enemyAtkTimer);enemyAtkTimer=setTimeout(function(){
+  ew.classList.remove("atk");hw.classList.remove("hurt")},460);
+ var hp=fxPoint(hw);hp.y-=16;
+ slashAt(hp.x,hp.y,"#ff5d5d",false,!atkFlip);
+ sparksAt(hp.x,hp.y,"#ff8a7a",6,58)}
+function mateAttackFx(){
+ if(!$("scene").getBoundingClientRect().width)return;
+ var ep=fxPoint($("enemyWrap"));ep.y+=18;
+ ep.x+=(Math.random()-.5)*56;ep.y+=(Math.random()-.5)*44;
+ slashAt(ep.x,ep.y,"#9df0cd",false,Math.random()<.5);
+ sparksAt(ep.x,ep.y,"#9df0cd",5,62)}
+function fx(color){if(!$("scene").getBoundingClientRect().width)return;
+ var ep=fxPoint($("enemyWrap"));burstAt(ep.x,ep.y+18,color,true)}
 function gainExp(n){S.exp+=n;while(S.exp>=expNeed()){S.exp-=expNeed();S.lv++;log("升級！Lv."+S.lv+"，烏拉～！");heroHp=stats().maxHp;heroState("levelup",2600);checkUnlocks()}}
 function dropLoot(boost){
  var st=stats();
@@ -583,6 +679,9 @@ function dropLoot(boost){
 }
 function killEnemy(){
  var st=stats(),wasBoss=enemy.boss,wasElite=enemy.elite;
+ var kew=$("enemyWrap");kew.classList.add("dying");
+ if($("scene").getBoundingClientRect().width){var kep=fxPoint(kew);
+  burstAt(kep.x,kep.y+18,wasBoss?"#ff5d8f":"#ffd34d",true);if(wasBoss)sceneShake()}
  S.totalKills++;combo++;todayAdd("kills",1);if(wasBoss)todayAdd("boss",1);rampageTrack.kills++;
  var gold=Math.floor((14+S.stage*4)*rnd(.8,1.3)*(1+st.goldB)*(wasBoss?6:wasElite?2.5:1));
  var stone=Math.floor((3+S.stage*.8)*rnd(.7,1.4)*(wasBoss?5:1));
@@ -605,8 +704,9 @@ function dealDamage(mult,color,label){
  var dmg=Math.floor(st.atk*mult*rnd(.88,1.14)*(crit?1+st.critDmg:1)*(Date.now()<rampageUntil?2.6:1));
  enemy.hp-=dmg;
  dmgNum((crit?"暴擊 ":"")+"-"+fmt(dmg),crit?"#ffd34d":(color||"#fff"),crit||mult>2);
- if(color)fx(color);
- var ew=$("enemyWrap");ew.classList.add("hit");setTimeout(function(){ew.classList.remove("hit")},130);
+ attackFx(color,crit,mult);
+ var ew=$("enemyWrap");ew.classList.remove("hit");void ew.offsetWidth;ew.classList.add("hit");
+ setTimeout(function(){ew.classList.remove("hit")},360);
  if(enemy.hp<=0)killEnemy();else renderBattle();
 }
 function castSkill(sk,manual){
@@ -633,11 +733,12 @@ function tick(){
  if(S.auto&&enemy){
   dealDamage(1,null);
   teamMembers().forEach(function(m){if(enemy&&Math.random()<.55){
-   mateDash(m.id);
+   mateDash(m.id);mateAttackFx();
    var d=Math.max(1,Math.floor(st.atk*rnd(.18,.34)*(1+(m.power||0)/90000)));
    enemy.hp-=d;dmgNum(m.name+" -"+fmt(d),"#9df0cd",false);
    if(enemy.hp<=0)killEnemy()}});
-  if(enemy){heroHp-=enemy.atk*rnd(.7,1.2);
+  if(enemy){var foe=enemy;setTimeout(function(){if(enemy===foe)enemyAttackFx()},385);
+   heroHp-=enemy.atk*rnd(.7,1.2);
    if(heroHp<=0){heroHp=st.maxHp*.6;combo=0;S.killsIn=0;log("二代目倒下了……爬起來再戰！本關進度重置，老闆大人別擔心！");heroState("waking",2600);spawnEnemy()}}
   if(enemy){var ready=SKILLS.filter(function(s){return S.realm>=s.realm&&Date.now()>=(skillCd[s.id]||0)});
    if(ready.length&&Math.random()<.5)castSkill(pick(ready),false)}
